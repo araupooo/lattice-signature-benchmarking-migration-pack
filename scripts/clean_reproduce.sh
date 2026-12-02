@@ -19,6 +19,19 @@
 # there too, against the committed snapshot -- never against a fresh
 # run's timings, whose medians legitimately differ.
 #
+# Pristine-copy rule (run #17, 2 Dec 2026): the copy MUST be the
+# committed snapshot, not the working tree. The CI workflow runs
+# the full pipeline in place before this script, so by the time
+# phase 1 runs the working tree already holds fresh wall-clock
+# timings whose medians legitimately differ from the committed
+# ones. Copying the working tree made phase 1c check the reports
+# against fresh timings and fail on any runner whose medians round
+# differently (Azure: FAILED "committed narrative does NOT match
+# committed timings", while the workflow's own check on the same
+# committed files passed). With a .git present the copy is taken
+# from `git archive HEAD`; without one (standalone staging dir)
+# the working tree IS the snapshot and cp -r is correct.
+#
 # Phase 2 proves the manifest carry-forward fix: the temp copy is made
 # into a git checkout (git init) WITH a .git directory present, and the
 # regenerated root manifest is diffed against the committed one. If
@@ -61,35 +74,49 @@ main() {
     echo "pack: . (relative path; absolute paths are never printed)"
     echo "temp copy: <mktemp dir>/pack"
     echo ""
-    echo "--- 1. copy pack to temp dir ---"
-    cp -r "$PACK" "$COPY"
-    echo "copied"
+    echo "--- 1. copy pack to temp dir (COMMITTED snapshot) ---"
+    echo "With a .git present the copy comes from git archive HEAD,"
+    echo "never from the working tree (see the header note): the"
+    echo "workflow runs the pipeline in place first, so the working"
+    echo "tree may already hold fresh timings. Without .git the"
+    echo "working tree IS the snapshot, so cp -r is correct."
+    mkdir -p "$COPY"
+    if [ -d "$PACK/.git" ]; then
+        git -C "$PACK" archive HEAD | tar -x -C "$COPY"
+        echo "copied from git archive HEAD (committed snapshot)"
+    else
+        cp -r "$PACK"/. "$COPY"/
+        echo "copied (no .git; working tree is the snapshot)"
+    fi
     echo ""
 
     echo "--- 1b. verify the COMMITTED manifests before any regeneration ---"
     echo "The copied manifests must match the copied files as committed;"
     echo "a mismatch here means the committed state itself is inconsistent,"
     echo "and no regeneration may paper over it."
-    if (cd "$COPY" && sh scripts/verify_digests.sh > /dev/null 2>&1); then
+    if (cd "$COPY" && sh scripts/verify_digests.sh > "$TMP/phase1b.log" 2>&1); then
         echo "committed manifests verify (before regeneration)"
     else
         echo "FAILED: committed manifests do NOT verify before regeneration"
+        cat "$TMP/phase1b.log"
         FAIL=1
     fi
     echo "--- 1c. check the COMMITTED narrative and claim pointers ---"
     echo "Reports must match the COMMITTED timings (the snapshot), and"
     echo "every claim-index output pointer must resolve. Checked here,"
     echo "before regeneration, because fresh timings legitimately differ."
-    if (cd "$COPY" && PYTHONHASHSEED=0 python3 scripts/check_claims.py > /dev/null 2>&1); then
+    if (cd "$COPY" && PYTHONHASHSEED=0 python3 scripts/check_claims.py > "$TMP/phase1c-claims.log" 2>&1); then
         echo "committed claim-index pointers resolve"
     else
         echo "FAILED: committed claim-index pointers do NOT all resolve"
+        cat "$TMP/phase1c-claims.log"
         FAIL=1
     fi
-    if (cd "$COPY" && PYTHONHASHSEED=0 python3 scripts/check_narrative.py > /dev/null 2>&1); then
+    if (cd "$COPY" && PYTHONHASHSEED=0 python3 scripts/check_narrative.py > "$TMP/phase1c-narrative.log" 2>&1); then
         echo "committed narrative matches committed timings"
     else
         echo "FAILED: committed narrative does NOT match committed timings"
+        cat "$TMP/phase1c-narrative.log"
         FAIL=1
     fi
     echo ""
