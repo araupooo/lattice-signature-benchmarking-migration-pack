@@ -1,0 +1,85 @@
+{
+  "algorithm": "SLH-DSA",
+  "isSample": true,
+  "mode": "keyGen",
+  "revision": "FIPS205",
+  "testGroups": [
+    {
+      "parameterSet": "SLH-DSA-SHA2-128s",
+      "testType": "AFT",
+      "tests": [
+        {
+          "pkSeed": "1A05A42FE300E87B16AEE116CB2E2363",
+          "skPrf": "24AC5EC1D86A989CA2196C3C8632419C",
+          "skSeed": "2F896D61D9CD9038CA303394FADAA22A",
+          "tcId": 1
+        },
+        {
+          "pkSeed": "BBACA7B93FEC1A097E115F10D18E6611",
+          "skPrf": "CBDF2CCC4940E7007B7B6C799E95E160",
+          "skSeed": "87DD614EA188940D93C7DF9943CAA283",
+          "tcId": 2
+        }
+      ],
+      "tgId": 1
+    },
+    {
+      "parameterSet": "SLH-DSA-SHA2-192f",
+      "testType": "AFT",
+      "tests": [
+        {
+          "pkSeed": "BD409651BF5E717D83096506B715C3543285AA83535F7743",
+          "skPrf": "763CA88D40D68C201C76C2F8DF0908A39F27009B7D3B1E6C",
+          "skSeed": "8596C97C522D258038765AC80110A584A4E342D58149EBFC",
+          "tcId": 11
+        },
+        {
+          "pkSeed": "01FCB078DFB0B9D104AA9EE55A30045F4C4441CA0509A050",
+          "skPrf": "A0E04C370D2316237C23AC568C71C47A4060D2A2604565F0",
+          "skSeed": "1A4FF9976D6720AE533CEAA42BFA31D64CFF2BBF211FAE45",
+          "tcId": 12
+        }
+      ],
+      "tgId": 2
+    },
+    {
+      "parameterSet": "SLH-DSA-SHAKE-192s",
+      "testType": "AFT",
+      "tests": [
+        {
+          "pkSeed": "F6C64E2B662BE5DDB6F9C28CC62C20C7697EFEDAAB1C9028",
+          "skPrf": "3ACFA79732CDB71D4EF1E9B2ECA1A490F977CB0CCE3AAAC5",
+          "skSeed": "BC9543F91D3E83DF793ACC0BBCDF54810691C770F2DC5DAD",
+          "tcId": 21
+        },
+        {
+          "pkSeed": "250976E3786865C55352685E3B5AD116A5DBC72D86FF26DF",
+          "skPrf": "224DB283DD427067F9CCBED092744F92F872356B530B1C93",
+          "skSeed": "BB19BD3E3E76A9E3D90858C8FB5D3889BEBB6A57EE8D2F63",
+          "tcId": 22
+        }
+      ],
+      "tgId": 3
+    },
+    {
+      "parameterSet": "SLH-DSA-SHAKE-256f",
+      "testType": "AFT",
+      "tests": [
+        {
+          "pkSeed": "0A0EE387983FC9FBE9D5B80A2787C39C6FC1BE3364B9D1FD0C6DC4EDF70E28AA",
+          "skPrf": "5A703A6A2A687A8AE1883A9FC957C26E17F5569D5A28C144780DF013C9AA8324",
+          "skSeed": "758161EAF6DB91C65F185B26FD490AFD808E987B339D2CBB5B3045BC2ED9A33D",
+          "tcId": 31
+        },
+        {
+          "pkSeed": "F06B9E280279B3912BA1A940E5C719709D8ED5EA5B688B96EE80A830FFEC8C9F",
+          "skPrf": "657ADB93A06C76F9F0100B0B7B3C6455A9E2E52C41D451CBFE3F957973A4A137",
+          "skSeed": "AD257C491CC25283BA16BFAD348AD683F91BD4A12339C4E2C4F756F3F03110AF",
+          "tcId": 32
+        }
+      ],
+      "tgId": 4
+    }
+  ],
+  "vsId": 53
+}
