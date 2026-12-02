@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lattice Signature Benchmarking and Migration Evidence Pack</title>
+<style>
+  body { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; max-width: 960px; margin: 2rem auto; padding: 0 1rem; color: #1a1a1a; line-height: 1.55; }
+  h1 { font-size: 1.6rem; } h2 { font-size: 1.25rem; margin-top: 2rem; border-bottom: 1px solid #ddd; padding-bottom: .3rem; }
+  table { border-collapse: collapse; width: 100%; margin: 1rem 0; font-size: .92rem; }
+  th, td { border: 1px solid #ccc; padding: .4rem .6rem; text-align: left; }
+  th { background: #f2f2f2; } td.num { text-align: right; font-variant-numeric: tabular-nums; }
+  .warn { background: #fff8e1; border-left: 4px solid #d4a017; padding: .6rem .9rem; margin: 1rem 0; }
+  .finding { background: #fdecea; border-left: 4px solid #b3261e; padding: .6rem .9rem; margin: .6rem 0; }
+  code { background: #f2f2f2; padding: .1rem .3rem; border-radius: 3px; font-size: .88em; }
+  .meta { color: #555; font-size: .9rem; }
+  ul { padding-left: 1.2rem; }
+</style>
+</head>
+<body>
+<h1>Lattice Signature Benchmarking and Migration Evidence Pack</h1>
+<p class="meta">ML-DSA (FIPS 204) · SLH-DSA (FIPS 205) · Falcon (spec v1.2) — measured with vendored pure-Python reference implementations at pinned commits. All timings are <strong>pure-Python reference-model timings, NOT production performance</strong>. Production (C/Rust) figures appear only in a separate secondary table.</p>
+
+<h2>Headline findings</h2>
+<div class="finding"><strong>F1 — The vendored Falcon reference verifier ignores the signature header byte.</strong> Tampering with the first byte of a Falcon signature still verifies: <code>verify()</code> never reads <code>signature[0]</code>. This is a property of the vendored reference verifier (<code>falcon.py</code> @ pinned commit 5145a818) — NOT of the Falcon scheme and NOT a demonstrated forgery or production-verifier defect. (MEASURED — <code>outputs/results.json</code>, <code>edge_cases.falcon_header_byte_tamper_verifies</code> = true)</div>
+<div class="finding"><strong>F2 — Trailing padding bits are unauthenticated in the vendored Falcon reference verifier.</strong> Flipping one bit in EACH of the last 3 bytes of the same Falcon-512 signature still verifies in all three trials, although spec §3.11.1 requires padding bits to be zero. Falcon signatures must never be deduplicated or replay-checked by byte equality. This is a property of the vendored reference verifier — NOT of the Falcon scheme. (MEASURED)</div>
+<div class="finding"><strong>F3 — ML-DSA reference verifier raises on a truncated signature.</strong> A truncated ML-DSA signature makes the vendored verifier raise <code>IndexError</code> instead of returning False. Verification code must catch exceptions and treat them as rejection. (MEASURED)</div>
+<div class="finding"><strong>F4 — SLH-DSA silently accepts a wrong-length seed.</strong> A 16-byte seed for an n=32 set yields malformed keys (pk 48 B, sk 80 B vs spec 64/128 B) with no error; verification then returns False. Validate seed lengths against n before keygen. (MEASURED)</div>
+<div class="finding"><strong>F5 — Falcon public keys measure 1 byte short of the spec.</strong> The vendored code serialises the public key without the spec §3.11.4 header byte: 896/1,792 B measured vs 897/1,793 B spec. Signature sizes match exactly (666/1,280 B). (MEASURED)</div>
+<div class="finding"><strong>F6 — FN-DSA is not published.</strong> FIPS 206 was not published as of 2 Dec 2026; the NIST PQC page still says Falcon "was selected for ongoing standardization; that process is underway". Do not ship pre-standard Falcon for release signing. (MEASURED, re-checked 2 Dec 2026)</div>
+<div class="finding"><strong>F7 — ML-DSA signing latency has a geometric tail.</strong> Longest single signing run observed: 25 attempts (ML-DSA-65, fixed-rnd). ML-DSA-65 sign-det median 93.8 ms, p99 262.6 ms; sign-fixed-rnd median 102.6 ms, p99 561.6 ms. Budget signing services on p99, not the median. (MEASURED)</div>
+
+<h2>Sizes (measured sizes, with spec values noted where the measured value differs)</h2>
+<table>
+<tr><th>Scheme</th><th>Set</th><th class="num">pk (B)</th><th class="num">sk (B)</th><th class="num">sig (B)</th></tr>
+<tr><td>ML-DSA</td><td>44</td><td class="num">1,312</td><td class="num">2,560 (seed 32)</td><td class="num">2,420</td></tr>
+<tr><td>ML-DSA</td><td>65</td><td class="num">1,952</td><td class="num">4,032 (seed 32)</td><td class="num">3,309</td></tr>
+<tr><td>ML-DSA</td><td>87</td><td class="num">2,592</td><td class="num">4,896 (seed 32)</td><td class="num">4,627</td></tr>
+<tr><td>SLH-DSA</td><td>SHA2/SHAKE-128s</td><td class="num">32</td><td class="num">64</td><td class="num">7,856</td></tr>
+<tr><td>SLH-DSA</td><td>SHA2/SHAKE-128f</td><td class="num">32</td><td class="num">64</td><td class="num">17,088</td></tr>
+<tr><td>SLH-DSA</td><td>SHA2/SHAKE-192s</td><td class="num">48</td><td class="num">96</td><td class="num">16,224</td></tr>
+<tr><td>SLH-DSA</td><td>SHA2/SHAKE-192f</td><td class="num">48</td><td class="num">96</td><td class="num">35,664</td></tr>
+<tr><td>SLH-DSA</td><td>SHA2/SHAKE-256s</td><td class="num">64</td><td class="num">128</td><td class="num">29,792</td></tr>
+<tr><td>SLH-DSA</td><td>SHA2/SHAKE-256f</td><td class="num">64</td><td class="num">128</td><td class="num">49,856</td></tr>
+<tr><td>Falcon</td><td>512</td><td class="num">897 spec / 896 measured</td><td class="num">1,281 spec</td><td class="num">666</td></tr>
+<tr><td>Falcon</td><td>1024</td><td class="num">1,793 spec / 1,792 measured</td><td class="num">2,305 spec</td><td class="num">1,280</td></tr>
+</table>
+<p>Every measured size matches its standard exactly except the two documented Falcon exceptions above. The Falcon private-key column shows the spec size (1,281/2,305 B, computed from the §3.11.5 encoding rules); <code>falcon.py</code>'s <code>pack_sk()</code> returns 3,584/7,168 B — a different, implementation-internal format, not the spec private-key size. Full table: <code>outputs/sizes_table.txt</code>.</p>
+
+<h2>Timings (measured — pure-Python reference-model, medians, 32-byte messages)</h2>
+<table>
+<tr><th>Scheme</th><th>Set</th><th class="num">keygen (ms)</th><th class="num">sign (ms)</th><th class="num">verify (ms)</th></tr>
+<tr><td>ML-DSA</td><td>44</td><td class="num">14.0</td><td class="num">60.7 det / 80.6 fixed-rnd</td><td class="num">16.5</td></tr>
+<tr><td>ML-DSA</td><td>65</td><td class="num">22.4</td><td class="num">93.8 det / 102.6 fixed-rnd</td><td class="num">24.3</td></tr>
+<tr><td>ML-DSA</td><td>87</td><td class="num">32.8</td><td class="num">102.5 det / 134.4 fixed-rnd</td><td class="num">37.7</td></tr>
+<tr><td>SLH-DSA</td><td>SHA2-128s</td><td class="num">749.5</td><td class="num">6,319.9</td><td class="num">6.1</td></tr>
+<tr><td>SLH-DSA</td><td>SHA2-128f</td><td class="num">11.9</td><td class="num">293.2</td><td class="num">17.6</td></tr>
+<tr><td>SLH-DSA</td><td>SHA2-192s</td><td class="num">1,134.0</td><td class="num">11,526.1</td><td class="num">9.0</td></tr>
+<tr><td>SLH-DSA</td><td>SHA2-256s</td><td class="num">719.0</td><td class="num">10,393.8</td><td class="num">12.8</td></tr>
+<tr><td>SLH-DSA</td><td>SHA2-256f</td><td class="num">45.2</td><td class="num">1,005.9</td><td class="num">26.3</td></tr>
+<tr><td>SLH-DSA</td><td>SHAKE-128s</td><td class="num">856.4</td><td class="num">6,954.0</td><td class="num">6.9</td></tr>
+<tr><td>Falcon</td><td>512</td><td class="num">5,120.1</td><td class="num">32.5</td><td class="num">5.0</td></tr>
+<tr><td>Falcon</td><td>1024</td><td class="num">12,695.5</td><td class="num">67.0</td><td class="num">10.9</td></tr>
+</table>
+<p>Full samples (median/p90/p99/max/n) in <code>outputs/timings.json</code>. Fastest signer: Falcon-512 (32.5 ms); slowest signer: SLH-DSA-SHA2-192s (11,526.1 ms). Fastest verifier: Falcon-512 (5.0 ms); slowest verifier: ML-DSA-87 (37.7 ms). Fastest keygen: SLH-DSA-SHA2-128f (11.9 ms); slowest keygen: Falcon-1024 (12,695.5 ms). ML-DSA-65 workload probes in pure Python (5 repeats of one deterministic message per size): 93.8 ms at 32 B, 133.5 ms at 1 KB, 641.2 ms at 16 KB — a workload observation, not a length effect (the probes confound message content and rejection counts with length). Falcon-512 and SLH-DSA-128f show no message-length effect observed across the three probed sizes.</p>
+
+<h2>ML-DSA signing attempts (measured, 20 fixed messages per set)</h2>
+<table>
+<tr><th>Set</th><th class="num">det mean</th><th class="num">fixed-rnd mean</th><th class="num">errata expectation</th><th class="num">printed FIPS 204 Table 1</th></tr>
+<tr><td>ML-DSA-44</td><td class="num">3.45</td><td class="num">4.15</td><td class="num">4.36</td><td class="num">4.25</td></tr>
+<tr><td>ML-DSA-65</td><td class="num">4.15</td><td class="num">4.70</td><td class="num">5.14</td><td class="num">5.09</td></tr>
+<tr><td>ML-DSA-87</td><td class="num">3.75</td><td class="num">3.15</td><td class="num">3.91</td><td class="num">3.85</td></tr>
+</table>
+<p>Use the errata-corrected expectations (NIST FIPS 204 errata, 31 Jul 2026), not the printed Table 1 values, which omit the c·t0 and hint rejection points. Full per-signature attempt lists in <code>outputs/results.json</code> (<code>attempts</code>).</p>
+
+<h2>Published C numbers (SECONDARY-MEASURED — comparison only)</h2>
+<table>
+<tr><th>Algorithm</th><th>Source</th><th class="num">keygen</th><th class="num">sign</th><th class="num">verify</th></tr>
+<tr><td>ML-DSA-44</td><td>liboqs ref C, x86-64</td><td class="num">0.031 ms</td><td class="num">0.080 ms</td><td class="num">0.028 ms</td></tr>
+<tr><td>ML-DSA-65</td><td>liboqs ref C, x86-64</td><td class="num">0.050 ms</td><td class="num">0.126 ms</td><td class="num">0.047 ms</td></tr>
+<tr><td>Falcon-512</td><td>liboqs ref C, x86-64</td><td class="num">6.75 ms</td><td class="num">0.220 ms</td><td class="num">0.048 ms</td></tr>
+<tr><td>Falcon-512</td><td>Falcon team, i5-8259U</td><td class="num">8.64 ms</td><td class="num">0.168 ms</td><td class="num">0.036 ms</td></tr>
+<tr><td>Falcon-1024</td><td>Falcon team, i5-8259U</td><td class="num">27.45 ms</td><td class="num">0.343 ms</td><td class="num">0.073 ms</td></tr>
+<tr><td>ML-DSA-65</td><td>production Rust, Graviton4 (h33.ai)</td><td class="num">0.028 ms</td><td class="num">0.072 ms</td><td class="num">0.024 ms</td></tr>
+<tr><td>SLH-DSA-128s</td><td>PQCLEAN / liboqs 0.10</td><td class="num">—</td><td class="num">58 ms</td><td class="num">1.2 ms</td></tr>
+<tr><td>SLH-DSA-128f</td><td>PQCLEAN / liboqs 0.10</td><td class="num">—</td><td class="num">4 ms</td><td class="num">0.43 ms</td></tr>
+</table>
+<p>Pure-Python slowdown vs these C figures: ML-DSA-44 sign ≈ 757x; Falcon-512 sign ≈ 148x; Falcon-512 keygen ≈ 759x; SLH-DSA-128s sign ≈ 109x; SLH-DSA-128f sign ≈ 73x (range 73–759x, computed from full-precision medians). The signing ordering reverses between the two worlds: in pure Python Falcon-512 signs faster than ML-DSA-44, but in the cited C table ML-DSA-44 signs faster. The one ordering that agrees is the slowest signer: SLH-DSA-128s is slowest in both.</p>
+
+<h2>Ranked recommendations</h2>
+<ul>
+<li><strong>Release signing:</strong> ML-DSA-65 first (ML-DSA-87 where category 5 is mandated); SLH-DSA-128s as the conservative backup (32 B public key, slow signing acceptable offline); Falcon-512 plan-for-later only.</li>
+<li><strong>High-throughput protocol signing:</strong> ML-DSA-44/65 first; Falcon-512 second (smallest signatures, pre-standard); SLH-DSA not recommended.</li>
+<li><strong>Constrained deployments:</strong> ML-DSA-44 first; Falcon-512 second (smallest signatures, floating-point hazard); SLH-DSA-128s only as an offline backup (signing ~56 s on Cortex-M4).</li>
+</ul>
+<p>Full guide with trade-offs: <a href="reports/migration-guide.md">reports/migration-guide.md</a>.</p>
+
+<div class="warn"><strong>Honest limits.</strong> All timings are pure-Python reference-model timings — 73–759x slower than production C. The vendored implementations are reference code: not constant-time, not FIPS-validated, not for production. Falcon is pre-standard (FIPS 206 unpublished). Production C timings were not measured here; they are cited as SECONDARY-MEASURED from named sources. Seven claims remain UNTESTABLE in this pack (FIPS 206 date, Falcon NTRU collapse regime, SLH-DSA fault-attack leakage, ML-DSA-44 category note, CNSA 2.0 SLH-DSA position, draft SP 800-230 capped SLH-DSA sets, production C timings on this VM) — see <code>reports/claim-index.md</code> C22/C24/C25/C41/C42/C52/C53.</div>
+
+<h2>Reproduce</h2>
+<pre><code>bash scripts/run_all.sh         # KAT self-tests, benchmarks, manifests, mutation tests
+bash scripts/verify_digests.sh  # verify every manifest entry
+bash scripts/clean_reproduce.sh # fresh temp copy, re-run, byte-compare
+python3 scripts/check_claims.py    # every claim-index pointer must resolve
+python3 scripts/check_narrative.py # narrative must match committed timings
+python3 scripts/mutation_tests.py  # expect all 8 mutations DETECTED</code></pre>
+<p>Harness: standard-library-only Python 3. Machine (original run, 2 Dec 2026): AMD EPYC 9D25, 4 vCPUs, ~8 GB RAM; Python 3.12.3; OpenSSL 3.0.13. The live environment of any run is recorded in <code>outputs/provenance.json</code>. Deterministic outputs reproduce byte-for-byte (<code>outputs/results.json</code>, <code>outputs/sizes_table.txt</code>); wall clocks do not.</p>
+
+<h2>Contents</h2>
+<ul>
+<li><a href="reports/benchmarks.md">reports/benchmarks.md</a> — methodology, machine, timings, published comparison</li>
+<li><a href="reports/failure-modes.md">reports/failure-modes.md</a> — source-cited failure-mode and side-channel analysis</li>
+<li><a href="reports/migration-guide.md">reports/migration-guide.md</a> — ranked migration guide per deployment context</li>
+<li><a href="reports/claim-index.md">reports/claim-index.md</a> — 53 claims with labels and exact output pointers</li>
+<li><a href="CITATIONS.md">CITATIONS.md</a> — every source, with status and verification date</li>
+<li><a href="MANIFESTS.md">MANIFESTS.md</a> — SHA-256 manifests</li>
+<li><a href="README.md">README.md</a> — pack overview and reproduction instructions</li>
+</ul>
+</body>
+</html>
