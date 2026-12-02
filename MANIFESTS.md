@@ -46,7 +46,7 @@ THREE manifests exist, with three different jobs:
 ## Root manifest (SHA256SUMS)
 
 ```
-386665a1cb9d8d5db0b6d442b66cc92c1bcd0ebcdd17f68a8c5ab358d8066bb8  ./.github/workflows/reproduce.yml
+8865a53b273e67baf22edfb0b48061dff3007eac533ecf055403202e2ebda969  ./.github/workflows/reproduce.yml
 6403158dd851c8ed48c754ffffcf98c9eb8290d0d7a40cdb5af81daac9622735  ./CITATIONS.md
 2d15d75bfe7d46195cdbe07ddd8faff23138646e815e4b4c7ccda295ce13945b  ./LICENSE
 cb1cb854a9767ab447f304a5e40d26416e89cec19532b8b7da7c3431a6a9b253  ./README.md
