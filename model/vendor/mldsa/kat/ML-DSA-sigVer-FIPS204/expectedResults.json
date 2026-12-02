@@ -1,0 +1,48 @@
+{
+  "algorithm": "ML-DSA",
+  "isSample": false,
+  "mode": "sigVer",
+  "revision": "FIPS204",
+  "testGroups": [
+    {
+      "tests": [
+        {
+          "tcId": 1,
+          "testPassed": true
+        },
+        {
+          "tcId": 2,
+          "testPassed": false
+        }
+      ],
+      "tgId": 1
+    },
+    {
+      "tests": [
+        {
+          "tcId": 16,
+          "testPassed": false
+        },
+        {
+          "tcId": 17,
+          "testPassed": false
+        }
+      ],
+      "tgId": 2
+    },
+    {
+      "tests": [
+        {
+          "tcId": 31,
+          "testPassed": true
+        },
+        {
+          "tcId": 32,
+          "testPassed": false
+        }
+      ],
+      "tgId": 3
+    }
+  ],
+  "vsId": 42
+}
