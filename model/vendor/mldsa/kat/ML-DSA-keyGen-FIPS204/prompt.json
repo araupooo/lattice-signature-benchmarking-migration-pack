@@ -1,0 +1,54 @@
+{
+  "algorithm": "ML-DSA",
+  "isSample": false,
+  "mode": "keyGen",
+  "revision": "FIPS204",
+  "testGroups": [
+    {
+      "parameterSet": "ML-DSA-44",
+      "testType": "AFT",
+      "tests": [
+        {
+          "seed": "93EF2E6EF1FB08999D142ABE0295482370D3F43BDB254A78E2B0D5168ECA065F",
+          "tcId": 1
+        },
+        {
+          "seed": "D6A5D2325B94CA1B993A0151E24AB95B396F415831DC14A08404820AE58A2AD1",
+          "tcId": 2
+        }
+      ],
+      "tgId": 1
+    },
+    {
+      "parameterSet": "ML-DSA-65",
+      "testType": "AFT",
+      "tests": [
+        {
+          "seed": "70CEFB9AED5B68E018B079DA8284B9D5CAD5499ED9C265FF73588005D85C225C",
+          "tcId": 26
+        },
+        {
+          "seed": "4B4B71C5A1BC1074F2167A1D68729CDB9E16ABA3651FF02A0A0F4C883CAAC827",
+          "tcId": 27
+        }
+      ],
+      "tgId": 2
+    },
+    {
+      "parameterSet": "ML-DSA-87",
+      "testType": "AFT",
+      "tests": [
+        {
+          "seed": "38359FBCD79582CFFE609E137EE2EFE8A8DBCBAD18BA92BB433AB4F09B49299D",
+          "tcId": 51
+        },
+        {
+          "seed": "29B4987C62218C19C77D695EB904AFFAA1BFEF6A52F138604CDAB1534E66DC10",
+          "tcId": 52
+        }
+      ],
+      "tgId": 3
+    }
+  ],
+  "vsId": 42
+}
