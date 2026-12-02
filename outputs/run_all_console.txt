@@ -1,0 +1,415 @@
+=== lattice signature benchmarking and migration pack ===
+pack: . (relative path; absolute paths are never printed)
+python: Python 3.12.3
+
+--- 1. KAT self-tests (unedited log -> outputs/kat_selftest.log) ---
+kat self-test exit code: 0
+=== KAT self-tests (vendored reference implementations) ===
+ML-DSA KAT set: reduced, 6 keygen / 12 siggen / 6 sigver vectors (first 2 tests per testGroup)
+SLH-DSA KAT set: reduced, 8 keygen / 20 siggen / 10 sigver vectors (first 2 tests per testGroup)
+Falcon KAT set: upstream sign_KAT + samplerz KATs, full
+
+--- ML-DSA (fips204.py) ---
+ML-DSA KeyGen (fips204.py): PASS= 6  FAIL= 0
+ML-DSA SigGen (fips204.py): PASS= 6  FAIL= 0  SKIP= 6
+ML-DSA SigVer (fips204.py): PASS= 6  FAIL= 0
+ML-DSA (fips204.py) -- Total FAIL= 0
+
+--- SLH-DSA (fips205.py) ---
+SLH-DSA-SHA2-128s KeyGen/1 pass
+SLH-DSA-SHA2-128s KeyGen/2 pass
+SLH-DSA-SHA2-192f KeyGen/11 pass
+SLH-DSA-SHA2-192f KeyGen/12 pass
+SLH-DSA-SHAKE-192s KeyGen/21 pass
+SLH-DSA-SHAKE-192s KeyGen/22 pass
+SLH-DSA-SHAKE-256f KeyGen/31 pass
+SLH-DSA-SHAKE-256f KeyGen/32 pass
+SLH-DSA KeyGen (fips205.py): PASS= 8  FAIL= 0
+SLH-DSA-SHA2-192s SigGen/1 pass
+SLH-DSA-SHA2-192s SigGen/2 pass
+SLH-DSA-SHA2-256f SigGen/8 pass
+SLH-DSA-SHA2-256f SigGen/9 pass
+SLH-DSA-SHAKE-192s SigGen/18 pass
+SLH-DSA-SHAKE-192s SigGen/19 pass
+SLH-DSA-SHAKE-256f SigGen/25 pass
+SLH-DSA-SHAKE-256f SigGen/26 pass
+SLH-DSA-SHAKE-128f SigGen/35 pass
+SLH-DSA-SHAKE-128f SigGen/36 pass
+SLH-DSA-SHA2-192s SigGen/45 pass
+SLH-DSA-SHA2-192s SigGen/46 pass
+SLH-DSA-SHA2-256f SigGen/52 pass
+SLH-DSA-SHA2-256f SigGen/53 pass
+SLH-DSA-SHAKE-192s SigGen/62 pass
+SLH-DSA-SHAKE-192s SigGen/63 pass
+SLH-DSA-SHAKE-256f SigGen/69 pass
+SLH-DSA-SHAKE-256f SigGen/70 pass
+SLH-DSA-SHAKE-128f SigGen/79 pass
+SLH-DSA-SHAKE-128f SigGen/80 pass
+SLH-DSA SigGen (fips205.py): PASS= 20  FAIL= 0  SKIP= 0
+SLH-DSA-SHA2-192s SigVer/1 pass
+SLH-DSA-SHA2-192s SigVer/2 pass
+SLH-DSA-SHA2-256f SigVer/10 pass
+SLH-DSA-SHA2-256f SigVer/11 pass
+SLH-DSA-SHAKE-192s SigVer/19 pass
+SLH-DSA-SHAKE-192s SigVer/20 pass
+SLH-DSA-SHAKE-256f SigVer/28 pass
+SLH-DSA-SHAKE-256f SigVer/29 pass
+SLH-DSA-SHAKE-128f SigVer/37 pass
+SLH-DSA-SHAKE-128f SigVer/38 pass
+SLH-DSA SigVer (fips205.py): PASS= 10  FAIL= 0
+SLH-DSA (fips205.py) -- Total FAIL= 0
+
+--- Falcon (falcon.py) ---
+Test Sig KATs: OK
+Test SamplerZ KATs: OK
+
+RESULT: all KAT self-tests PASSED (total FAIL= 0)
+
+--- 2. run the benchmarks (unedited log -> outputs/benchmark.log) ---
+runner exit code: 0
+=== lattice signature benchmarking and migration pack ===
+pack: . (relative path; absolute paths are never printed)
+python: 3.12.3
+platform: Linux-7.0.0-44-generic-x86_64-with-glibc2.39
+machine: x86_64, 4 vCPUs, 7.7 GB RAM (live-collected)
+openssl: OpenSSL 3.0.13 30 Jan 2024
+timing label: pure-Python reference-model timing, NOT production performance
+deterministic seed: lattice-signature-benchmark-v1
+original committed run: AMD EPYC 9D25, 4 vCPUs, ~8 GB RAM (this VM); CPython 3.12.3; OpenSSL 3.0.13 (no post-quantum algorithms; PQ arrived in 3.5)
+
+--- 0. parameter-table checks ---
+  PASS tables/falcon-sk-size-Falcon-1024: spec 3.11.5 computation gives 2305 B, table says 2305 B
+  PASS tables/falcon-sk-size-Falcon-512: spec 3.11.5 computation gives 1281 B, table says 1281 B
+  PASS tables/slhdsa-pk-2n-SLH-DSA-SHA2-128f: pk 32 B == 2n
+  PASS tables/slhdsa-sk-4n-SLH-DSA-SHA2-128f: sk 64 B == 4n
+  PASS tables/slhdsa-pk-2n-SLH-DSA-SHA2-128s: pk 32 B == 2n
+  PASS tables/slhdsa-sk-4n-SLH-DSA-SHA2-128s: sk 64 B == 4n
+  PASS tables/slhdsa-pk-2n-SLH-DSA-SHA2-192f: pk 48 B == 2n
+  PASS tables/slhdsa-sk-4n-SLH-DSA-SHA2-192f: sk 96 B == 4n
+  PASS tables/slhdsa-pk-2n-SLH-DSA-SHA2-192s: pk 48 B == 2n
+  PASS tables/slhdsa-sk-4n-SLH-DSA-SHA2-192s: sk 96 B == 4n
+  PASS tables/slhdsa-pk-2n-SLH-DSA-SHA2-256f: pk 64 B == 2n
+  PASS tables/slhdsa-sk-4n-SLH-DSA-SHA2-256f: sk 128 B == 4n
+  PASS tables/slhdsa-pk-2n-SLH-DSA-SHA2-256s: pk 64 B == 2n
+  PASS tables/slhdsa-sk-4n-SLH-DSA-SHA2-256s: sk 128 B == 4n
+  PASS tables/slhdsa-pk-2n-SLH-DSA-SHAKE-128f: pk 32 B == 2n
+  PASS tables/slhdsa-sk-4n-SLH-DSA-SHAKE-128f: sk 64 B == 4n
+  PASS tables/slhdsa-pk-2n-SLH-DSA-SHAKE-128s: pk 32 B == 2n
+  PASS tables/slhdsa-sk-4n-SLH-DSA-SHAKE-128s: sk 64 B == 4n
+  PASS tables/slhdsa-pk-2n-SLH-DSA-SHAKE-192f: pk 48 B == 2n
+  PASS tables/slhdsa-sk-4n-SLH-DSA-SHAKE-192f: sk 96 B == 4n
+  PASS tables/slhdsa-pk-2n-SLH-DSA-SHAKE-192s: pk 48 B == 2n
+  PASS tables/slhdsa-sk-4n-SLH-DSA-SHAKE-192s: sk 96 B == 4n
+  PASS tables/slhdsa-pk-2n-SLH-DSA-SHAKE-256f: pk 64 B == 2n
+  PASS tables/slhdsa-sk-4n-SLH-DSA-SHAKE-256f: sk 128 B == 4n
+  PASS tables/slhdsa-pk-2n-SLH-DSA-SHAKE-256s: pk 64 B == 2n
+  PASS tables/slhdsa-sk-4n-SLH-DSA-SHAKE-256s: sk 128 B == 4n
+  PASS tables/mldsa-seed-32-ML-DSA-44: seed is 32 bytes (RFC 9964)
+  PASS tables/mldsa-seed-32-ML-DSA-65: seed is 32 bytes (RFC 9964)
+  PASS tables/mldsa-seed-32-ML-DSA-87: seed is 32 bytes (RFC 9964)
+
+--- ML-DSA (FIPS 204) ---
+  ML-DSA-44 keygen: median 14.048 ms (n=100, pure-Python reference-model timing, NOT production performance)
+  ML-DSA-44 sign-det: median 60.701 ms, attempts mean 3.45 (errata 4.36, printed Table 1 4.25, pure-Python reference-model timing, NOT production performance)
+  ML-DSA-44 sign-fixed-rnd: median 80.591 ms, attempts mean 4.15 (errata 4.36, printed Table 1 4.25, pure-Python reference-model timing, NOT production performance)
+  ML-DSA-44 verify: median 16.48 ms (pure-Python reference-model timing, NOT production performance)
+  PASS mldsa/verify-roundtrip-ML-DSA-44: sign then verify accepts
+  ML-DSA-65 keygen: median 22.435 ms (n=100, pure-Python reference-model timing, NOT production performance)
+  ML-DSA-65 sign-det: median 93.82 ms, attempts mean 4.15 (errata 5.14, printed Table 1 5.09, pure-Python reference-model timing, NOT production performance)
+  ML-DSA-65 sign-fixed-rnd: median 102.644 ms, attempts mean 4.7 (errata 5.14, printed Table 1 5.09, pure-Python reference-model timing, NOT production performance)
+  ML-DSA-65 sign-det 1024B message: median 133.488 ms (n=5, attempts per sign [5, 5, 5, 5, 5], pure-Python reference-model timing, NOT production performance)
+  ML-DSA-65 sign-det 16384B message: median 641.21 ms (n=5, attempts per sign [28, 28, 28, 28, 28], pure-Python reference-model timing, NOT production performance)
+  ML-DSA-65 verify: median 24.275 ms (pure-Python reference-model timing, NOT production performance)
+  PASS mldsa/verify-roundtrip-ML-DSA-65: sign then verify accepts
+  ML-DSA-87 keygen: median 32.76 ms (n=100, pure-Python reference-model timing, NOT production performance)
+  ML-DSA-87 sign-det: median 102.546 ms, attempts mean 3.75 (errata 3.91, printed Table 1 3.85, pure-Python reference-model timing, NOT production performance)
+  ML-DSA-87 sign-fixed-rnd: median 134.425 ms, attempts mean 3.15 (errata 3.91, printed Table 1 3.85, pure-Python reference-model timing, NOT production performance)
+  ML-DSA-87 verify: median 37.72 ms (pure-Python reference-model timing, NOT production performance)
+  PASS mldsa/verify-roundtrip-ML-DSA-87: sign then verify accepts
+
+--- SLH-DSA (FIPS 205) ---
+  PASS slhdsa/size-assert-SLH-DSA-SHA2-128f: pk 32 sk 64 sig 17088 (table 32/64/17088), verify True
+  PASS slhdsa/size-assert-SLH-DSA-SHA2-128s: pk 32 sk 64 sig 7856 (table 32/64/7856), verify True
+  PASS slhdsa/size-assert-SLH-DSA-SHA2-192f: pk 48 sk 96 sig 35664 (table 48/96/35664), verify True
+  PASS slhdsa/size-assert-SLH-DSA-SHA2-192s: pk 48 sk 96 sig 16224 (table 48/96/16224), verify True
+  PASS slhdsa/size-assert-SLH-DSA-SHA2-256f: pk 64 sk 128 sig 49856 (table 64/128/49856), verify True
+  PASS slhdsa/size-assert-SLH-DSA-SHA2-256s: pk 64 sk 128 sig 29792 (table 64/128/29792), verify True
+  PASS slhdsa/size-assert-SLH-DSA-SHAKE-128f: pk 32 sk 64 sig 17088 (table 32/64/17088), verify True
+  PASS slhdsa/size-assert-SLH-DSA-SHAKE-128s: pk 32 sk 64 sig 7856 (table 32/64/7856), verify True
+  PASS slhdsa/size-assert-SLH-DSA-SHAKE-192f: pk 48 sk 96 sig 35664 (table 48/96/35664), verify True
+  PASS slhdsa/size-assert-SLH-DSA-SHAKE-192s: pk 48 sk 96 sig 16224 (table 48/96/16224), verify True
+  PASS slhdsa/size-assert-SLH-DSA-SHAKE-256f: pk 64 sk 128 sig 49856 (table 64/128/49856), verify True
+  PASS slhdsa/size-assert-SLH-DSA-SHAKE-256s: pk 64 sk 128 sig 29792 (table 64/128/29792), verify True
+  SLH-DSA-SHA2-128s keygen: median 749.53 ms (n=1, pure-Python reference-model timing, NOT production performance)
+  SLH-DSA-SHA2-128s sign: median 6319.929 ms (n=2, pure-Python reference-model timing, NOT production performance)
+  SLH-DSA-SHA2-128s verify: median 6.069 ms (pure-Python reference-model timing, NOT production performance)
+  SLH-DSA-SHA2-128f keygen: median 11.853 ms (n=3, pure-Python reference-model timing, NOT production performance)
+  SLH-DSA-SHA2-128f sign: median 293.181 ms (n=10, pure-Python reference-model timing, NOT production performance)
+  SLH-DSA-SHA2-128f verify: median 17.597 ms (pure-Python reference-model timing, NOT production performance)
+  SLH-DSA-SHA2-128f sign 1024B message: median 286.276 ms (n=3, pure-Python reference-model timing, NOT production performance)
+  SLH-DSA-SHA2-128f sign 16384B message: median 297.842 ms (n=3, pure-Python reference-model timing, NOT production performance)
+  SLH-DSA-SHA2-192s keygen: median 1134.033 ms (n=1, pure-Python reference-model timing, NOT production performance)
+  SLH-DSA-SHA2-192s sign: median 11526.138 ms (n=1, pure-Python reference-model timing, NOT production performance)
+  SLH-DSA-SHA2-192s verify: median 9.029 ms (pure-Python reference-model timing, NOT production performance)
+  SLH-DSA-SHA2-256s keygen: median 719.027 ms (n=1, pure-Python reference-model timing, NOT production performance)
+  SLH-DSA-SHA2-256s sign: median 10393.843 ms (n=1, pure-Python reference-model timing, NOT production performance)
+  SLH-DSA-SHA2-256s verify: median 12.802 ms (pure-Python reference-model timing, NOT production performance)
+  SLH-DSA-SHA2-256f keygen: median 45.22 ms (n=3, pure-Python reference-model timing, NOT production performance)
+  SLH-DSA-SHA2-256f sign: median 1005.898 ms (n=3, pure-Python reference-model timing, NOT production performance)
+  SLH-DSA-SHA2-256f verify: median 26.321 ms (pure-Python reference-model timing, NOT production performance)
+  SLH-DSA-SHAKE-128s keygen: median 856.368 ms (n=1, pure-Python reference-model timing, NOT production performance)
+  SLH-DSA-SHAKE-128s sign: median 6954.012 ms (n=2, pure-Python reference-model timing, NOT production performance)
+  SLH-DSA-SHAKE-128s verify: median 6.894 ms (pure-Python reference-model timing, NOT production performance)
+
+--- Falcon (spec v1.2, pre-standard) ---
+  Falcon-512 keygen: median 5120.07 ms (2 runs, NTRUGen candidate attempts [28, 8], restarts [27, 7], gen_poly calls [56, 16], pure-Python reference-model timing, NOT production performance)
+  Falcon-512 sign: median 32.505 ms (n=20, sample-preimage calls per sign [1], pure-Python reference-model timing, NOT production performance)
+  Falcon-512 sign 1024B message: median 32.318 ms (n=5, pure-Python reference-model timing, NOT production performance)
+  Falcon-512 sign 16384B message: median 32.507 ms (n=5, pure-Python reference-model timing, NOT production performance)
+  Falcon-512 verify: median 5.004 ms (pure-Python reference-model timing, NOT production performance)
+  PASS falcon/verify-roundtrip-Falcon-512: sign then verify accepts
+  Falcon-1024 keygen: median 12695.498 ms (2 runs, NTRUGen candidate attempts [17, 4], restarts [16, 3], gen_poly calls [34, 8], pure-Python reference-model timing, NOT production performance)
+  Falcon-1024 sign: median 67.031 ms (n=20, sample-preimage calls per sign [1], pure-Python reference-model timing, NOT production performance)
+  Falcon-1024 verify: median 10.872 ms (pure-Python reference-model timing, NOT production performance)
+  PASS falcon/verify-roundtrip-Falcon-1024: sign then verify accepts
+
+--- edge cases ---
+  falcon baseline sign-then-verify: True
+Squared norm of signature is too large: 6389908786
+Squared norm of signature is too large: 6598269868
+Squared norm of signature is too large: 6295978559
+  falcon header-byte tamper verifies: True (verify() never reads signature[0])
+  falcon last-byte (padding) tamper verifies: True (trailing bits are unauthenticated padding)
+  falcon second-last-byte tamper verifies: True
+  falcon third-last-byte tamper verifies: True
+  falcon middle-byte tamper verifies: False
+  falcon salt tamper verifies: False
+  falcon message tamper verifies: False
+  slh-dsa 16-byte seeds for n=32 set: pk 48 B, sk 80 B (spec 64/128), verify False
+  mldsa truncated-signature verifies: raises IndexError
+  mldsa wrong-message verifies: False
+
+--- 4. fail-closed cross-checks (measured vs pinned tables) ---
+  PASS xcheck/mldsa-sizes-ML-DSA-44: measured pk 1312 sk 2560 sig 2420 == FIPS 204 table
+  PASS xcheck/mldsa-sizes-ML-DSA-65: measured pk 1952 sk 4032 sig 3309 == FIPS 204 table
+  PASS xcheck/mldsa-sizes-ML-DSA-87: measured pk 2592 sk 4896 sig 4627 == FIPS 204 table
+  PASS xcheck/slhdsa-sizes-SLH-DSA-SHA2-128f: measured pk 32 sk 64 sig 17088 == FIPS 205 Table 2
+  PASS xcheck/slhdsa-sizes-SLH-DSA-SHA2-128s: measured pk 32 sk 64 sig 7856 == FIPS 205 Table 2
+  PASS xcheck/slhdsa-sizes-SLH-DSA-SHA2-192f: measured pk 48 sk 96 sig 35664 == FIPS 205 Table 2
+  PASS xcheck/slhdsa-sizes-SLH-DSA-SHA2-192s: measured pk 48 sk 96 sig 16224 == FIPS 205 Table 2
+  PASS xcheck/slhdsa-sizes-SLH-DSA-SHA2-256f: measured pk 64 sk 128 sig 49856 == FIPS 205 Table 2
+  PASS xcheck/slhdsa-sizes-SLH-DSA-SHA2-256s: measured pk 64 sk 128 sig 29792 == FIPS 205 Table 2
+  PASS xcheck/slhdsa-sizes-SLH-DSA-SHAKE-128f: measured pk 32 sk 64 sig 17088 == FIPS 205 Table 2
+  PASS xcheck/slhdsa-sizes-SLH-DSA-SHAKE-128s: measured pk 32 sk 64 sig 7856 == FIPS 205 Table 2
+  PASS xcheck/slhdsa-sizes-SLH-DSA-SHAKE-192f: measured pk 48 sk 96 sig 35664 == FIPS 205 Table 2
+  PASS xcheck/slhdsa-sizes-SLH-DSA-SHAKE-192s: measured pk 48 sk 96 sig 16224 == FIPS 205 Table 2
+  PASS xcheck/slhdsa-sizes-SLH-DSA-SHAKE-256f: measured pk 64 sk 128 sig 49856 == FIPS 205 Table 2
+  PASS xcheck/slhdsa-sizes-SLH-DSA-SHAKE-256s: measured pk 64 sk 128 sig 29792 == FIPS 205 Table 2
+  PASS xcheck/falcon-pk-Falcon-1024: measured pk 1792 B == spec 1793 B minus the 1-byte header
+  PASS xcheck/falcon-sig-Falcon-1024: measured sig 1280 B == spec Table 3.3
+  PASS xcheck/falcon-sk-spec-Falcon-1024: spec 3.11.5 computation gives 2305 B
+  PASS xcheck/falcon-pk-Falcon-512: measured pk 896 B == spec 897 B minus the 1-byte header
+  PASS xcheck/falcon-sig-Falcon-512: measured sig 666 B == spec Table 3.3
+  PASS xcheck/falcon-sk-spec-Falcon-512: spec 3.11.5 computation gives 1281 B
+  PASS xcheck/mldsa-attempts-ML-DSA-44-det: measured mean 3.45 vs errata 4.36 (n=20, tolerance 35%)
+  PASS xcheck/mldsa-attempts-ML-DSA-44-fixed-rnd: measured mean 4.15 vs errata 4.36 (n=20, tolerance 35%)
+  PASS xcheck/mldsa-attempts-ML-DSA-65-det: measured mean 4.15 vs errata 5.14 (n=20, tolerance 35%)
+  PASS xcheck/mldsa-attempts-ML-DSA-65-fixed-rnd: measured mean 4.7 vs errata 5.14 (n=20, tolerance 35%)
+  PASS xcheck/mldsa-attempts-ML-DSA-87-det: measured mean 3.75 vs errata 3.91 (n=20, tolerance 35%)
+  PASS xcheck/mldsa-attempts-ML-DSA-87-fixed-rnd: measured mean 3.15 vs errata 3.91 (n=20, tolerance 35%)
+  PASS xcheck/falcon-keygen-attempts-Falcon-1024: NTRUGen candidate attempts per keygen [17, 4] (bound 50)
+  PASS xcheck/falcon-keygen-mapping-Falcon-1024: gen_poly calls [34, 8] == 2 x attempts [17, 4]; restarts [16, 3] == attempts - 1
+  PASS xcheck/falcon-sign-attempts-Falcon-1024: sample-preimage calls per sign [1] (bound 5)
+  PASS xcheck/falcon-keygen-attempts-Falcon-512: NTRUGen candidate attempts per keygen [28, 8] (bound 50)
+  PASS xcheck/falcon-keygen-mapping-Falcon-512: gen_poly calls [56, 16] == 2 x attempts [28, 8]; restarts [27, 7] == attempts - 1
+  PASS xcheck/falcon-sign-attempts-Falcon-512: sample-preimage calls per sign [1] (bound 5)
+  PASS xcheck/edge-falcon-baseline: fresh Falcon sign-then-verify accepts
+  PASS xcheck/timing-label: results carry the exact required label 'pure-Python reference-model timing, NOT production performance'
+  PASS xcheck/timing-label-source: METHOD table carries the exact required label literal
+  PASS xcheck/edge-falcon-header-tamper: verify() ignores the header byte (measured)
+  PASS xcheck/edge-falcon-padding-tamper: trailing padding bits unauthenticated (measured: bit flips in each of the last 3 bytes still verify)
+  PASS xcheck/edge-falcon-middle-tamper: middle-byte tamper rejected
+  PASS xcheck/edge-falcon-salt-tamper: salt tamper rejected
+  PASS xcheck/edge-falcon-message-tamper: message tamper rejected
+  PASS xcheck/edge-slhdsa-short-seed: 16-byte seeds for n=32 give malformed pk 48 B, verify False
+  PASS xcheck/edge-mldsa-truncated-sig: truncated signature raises IndexError in the vendored verifier (recorded as measured, not as False)
+  PASS xcheck/edge-mldsa-wrong-message: wrong message rejected
+
+--- 5. rankings derived from measured medians ---
+  sign: fastest Falcon-512 32.505 ms; slowest SLH-DSA-SHA2-192s 11526.138 ms (pure-Python reference-model timing, NOT production performance)
+  verify: fastest Falcon-512 5.004 ms; slowest ML-DSA-87 37.72 ms (pure-Python reference-model timing, NOT production performance)
+  keygen: fastest SLH-DSA-SHA2-128f 11.853 ms; slowest Falcon-1024 12695.498 ms (pure-Python reference-model timing, NOT production performance)
+
+RESULT: all 90 checks PASSED; 17 parameter sets sized, 3 schemes benchmarked
+
+--- 3. regenerate deterministic manifests (snapshot transcripts pending) ---
+wrote SHA256SUMS (66 files)
+386665a1cb9d8d5db0b6d442b66cc92c1bcd0ebcdd17f68a8c5ab358d8066bb8  ./.github/workflows/reproduce.yml
+43faed2cb3f7f40691adf41e351fc57d32367dce4f8d06433b0202e6a8e13589  ./CITATIONS.md
+2d15d75bfe7d46195cdbe07ddd8faff23138646e815e4b4c7ccda295ce13945b  ./LICENSE
+6f6370e166ad1389f336803b17fb16fda11abfd29d913b2129834e832027cc3a  ./README.md
+2807c18ef704018c688fd85e987e80a3c7d122cccd5132964bf77db72dd2a700  ./index.html
+6bbc3df780f120f48cff05e526ae2263fff26c516517c10d4f940049f09f91d9  ./model/kat_selftest.py
+ef105b5bec218f10c1e22be921485c787497e0c1fcd9541cd462e5c39bbac7ad  ./model/parameters.py
+ce1bd7d0175692dc1660ef028fdf07ca83870ebb50e57f6956f6925a2e6b3341  ./model/run.py
+fe4aac84a1aae45c8cc15f6dec3e39da54bdedb0715249325ac335f1489aa1ca  ./model/vendor/falcon/LICENSE
+71498fa1ebff25796f60ca608ee10aa81b051b78f429827d14f8cb7867d0d14e  ./model/vendor/falcon/README.md
+a07b1647ae57ac21c48b9ec8e6f534cf421a8d71c03bb371f07ddf440969d31e  ./model/vendor/falcon/VENDORING.md
+88cef87540313a81bdcafdc1b2dae66035cd9990e42ef59d327bdf4119bb6b29  ./model/vendor/falcon/common.py
+9a772c39b7b91ebd551c2540a88800c04a81e78dfba2d6a4f4b058b4f13cef7a  ./model/vendor/falcon/encoding.py
+f9e558c47cc6e291e102fd871d80577c1713736ca1c1fa9211266316cb8f00fa  ./model/vendor/falcon/falcon.py
+b06cb7e1a53d7453561e799ff3604b9d6e45c50cc25d15f16a79ba4ce06f17c6  ./model/vendor/falcon/ffsampling.py
+7b317d91b039b6d377be6095854a9238a621e728b6e644d84cc6160322c85122  ./model/vendor/falcon/fft.py
+901fca2b32f2479a1b5ae35f11b33f6ca1d433171c211eccbda9bf3d854a5450  ./model/vendor/falcon/fft_constants.py
+9eb741de89b388524bbbe0c3d4eb9de9de0a10472ecb16a9a64b3df59b7d3c38  ./model/vendor/falcon/ntrugen.py
+0bfdf2c99f4fc7cba1a1cad2c38705251c5a238ec818c89d771e1e8b039ac868  ./model/vendor/falcon/ntt.py
+b050a6bc8df3f7f228f604b9bfc6376c1d1f7f60be8ec0fa5d69c1da9d85dfcc  ./model/vendor/falcon/ntt_constants.py
+4cb4149642871b74c6d643fb4d7f842e20c31e33785fd8c211bc694ed4fecf22  ./model/vendor/falcon/rng.py
+a2faafcfa937abbe9143539010449438dbfd29452b5ba2930d317d7f6c6d38e5  ./model/vendor/falcon/samplerz.py
+e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  ./model/vendor/falcon/scripts/__init__.py
+427bf65d667919c93bb6ce3284af6212b9759a9b68702b3fcaae8cbb933cbe3f  ./model/vendor/falcon/scripts/samplerz_KAT1024.py
+6ca302ca68a9e9c5b3383cb3c2a816e02885f6f58122ba5ecd465a22017cb126  ./model/vendor/falcon/scripts/samplerz_KAT512.py
+cbfc06b67b95b82b465541052cbf909ef33c830a4b1d2fe9282829ba0aa608bd  ./model/vendor/falcon/scripts/sign_KAT.py
+6b0382b16279f26ff69014300541967a356a666eb0b91b422f6862f6b7dad17e  ./model/vendor/mldsa/LICENSE
+5f3d3dbbef8c40b18a194335790e8a86ad23c8acd4e1735c0516a205badf8a34  ./model/vendor/mldsa/VENDORING.md
+78ce6ceca2752c7fd52802c172d0e6efe8701c9f8b13ca0480197a9681ca9b82  ./model/vendor/mldsa/fips204.py
+1e92c50aac0dceb893643a4082f0964af920aba04a048a902727280b807df5b4  ./model/vendor/mldsa/kat/ML-DSA-keyGen-FIPS204/expectedResults.json
+ae984c61cf52aeb1112b21b06eeed67bc056b8919660333531f7793b4a547895  ./model/vendor/mldsa/kat/ML-DSA-keyGen-FIPS204/internalProjection.json
+e3fa2ccf749324374879611e5fed8227ca6fc8ac54622fbc1f90ec9faae36f99  ./model/vendor/mldsa/kat/ML-DSA-keyGen-FIPS204/prompt.json
+9cc893a170d2e10e974d96f93c660899c125bfc74e95ea5080e0aa1171bab4eb  ./model/vendor/mldsa/kat/ML-DSA-sigGen-FIPS204/expectedResults.json
+72ed4a5adb828f1ec696b24d041e2d5a972f383a18670fd515f68556330ca013  ./model/vendor/mldsa/kat/ML-DSA-sigGen-FIPS204/internalProjection.json
+45693f244cb191130cccd68cedea659c5098cc6cebdd33e7330852024af27784  ./model/vendor/mldsa/kat/ML-DSA-sigGen-FIPS204/prompt.json
+bc567fb41b443c5ed5c6e8fe56db53beff41d95ecabbc7bdccb7a2b57434044a  ./model/vendor/mldsa/kat/ML-DSA-sigVer-FIPS204/expectedResults.json
+4f413b42b9ca98d642a0f21cbd48bcd21080c5ffeb9de327e993625dfcf88b88  ./model/vendor/mldsa/kat/ML-DSA-sigVer-FIPS204/internalProjection.json
+b245108d1699bdc159ffa11891e2d037f3848d1bb827d9ab501ee9b30e043d74  ./model/vendor/mldsa/kat/ML-DSA-sigVer-FIPS204/prompt.json
+e4191ac8fbe977fdc93606b166f7b30c7749fb388eef53b2f77b619241159737  ./model/vendor/mldsa/test_mldsa.py
+6b0382b16279f26ff69014300541967a356a666eb0b91b422f6862f6b7dad17e  ./model/vendor/slhdsa/LICENSE
+ce8ed235e8e305a7fc368842bc74f1c8e9280488f19fd3b9a28c5b5c45bb5bad  ./model/vendor/slhdsa/VENDORING.md
+544982e7aca29cc83307699be4c0c414a4691fc251290d1bd147ae66a6438f05  ./model/vendor/slhdsa/fips205.py
+13716b6aee7f92650410c60031182d8f33e70bd348ef7c18310dbce5deb91a4d  ./model/vendor/slhdsa/kat/SLH-DSA-keyGen-FIPS205/expectedResults.json
+4070d72f8f8fcbe0ef34dd79724d700f897203a5931af638ab9fced3da002411  ./model/vendor/slhdsa/kat/SLH-DSA-keyGen-FIPS205/internalProjection.json
+d0122e5a5aff64767c1299d5749dd815d0c1080b55c7404d904cf1099a19d8d2  ./model/vendor/slhdsa/kat/SLH-DSA-keyGen-FIPS205/prompt.json
+e8d5f87926a79a785d8f72374995bc23ff740b2bf8b2ed84463a39ecfdf3655d  ./model/vendor/slhdsa/kat/SLH-DSA-sigGen-FIPS205/expectedResults.json
+ad882967d6b4713911b0c2c717b68b982ab00cf50d61d6ab5b9f6fcf6e601ed8  ./model/vendor/slhdsa/kat/SLH-DSA-sigGen-FIPS205/internalProjection.json
+99d3e3ba072a0c4baa0c08b9fd2a88c8dd8bc91e3deaf53c4448f140d250f2a3  ./model/vendor/slhdsa/kat/SLH-DSA-sigGen-FIPS205/prompt.json
+4a1d2194b554ed9f16554cdc4242d56274388e6530be819d0906b3c9c6b76399  ./model/vendor/slhdsa/kat/SLH-DSA-sigVer-FIPS205/expectedResults.json
+9caee799b0fab474f5b68eeb5208194bff0ee7da11455ee35043101fd1fbd75a  ./model/vendor/slhdsa/kat/SLH-DSA-sigVer-FIPS205/internalProjection.json
+4988410b272037afee7a2c6faa911f8706bab787af7931f1d931330c1874add5  ./model/vendor/slhdsa/kat/SLH-DSA-sigVer-FIPS205/prompt.json
+378f44b1fbc47e5f09f4d1b220f5fe27734fef16abda1d9593e7410210ae982c  ./model/vendor/slhdsa/test_slhdsa.py
+00c2f2c03976b416badafdd99efbe78c4e16d8b19dc4dbb6346cee6e89af67bc  ./outputs/kat_selftest.log
+6d612b091ec4b7b0b0421d5d8de229405d8b732727410d0461492b8b0d54f43b  ./outputs/results.json
+dfd7702de23b24cfda1c9952b7c906e58c1b0d0bb46403be09a54900aaf6c5bd  ./outputs/sizes_table.txt
+5fd2a9af8d9dfac8af91ba690dd4a5461dabc25783cb4177de33d9457492b4e9  ./reports/benchmarks.md
+c44ebb0f0350f327b8aa82fa984f15a39a7ac8556f28eab1b9332688b6b40f0c  ./reports/claim-index.md
+89f0c44b6ad01cb31a65b4b7b30c0fecce874105ed17cd1b3fc92b832b6c4f7f  ./reports/failure-modes.md
+66a884da74f3c7f151e626ee8d104f7fba1ff688ee65ef824145ec8313df3474  ./reports/migration-guide.md
+760a969ca5e975ec30058db3655dec79a784ce5642531a40165064f5cb3b8d29  ./scripts/check_claims.py
+3e2a3a80bdd27db63f63633f5019bec70f3c3f801cbd21212d42ba9fbc4a3075  ./scripts/check_narrative.py
+d70a1ce8e3a6f246c375eb2c27b3c9af7ddd992c592c50fe4f4bf0eab132a3ec  ./scripts/clean_reproduce.sh
+f769f434316326cf2a96bdf06ef229d57d471c9ea81c5cea6a5ec09f33121c82  ./scripts/make_manifests.sh
+aab86e1f4de6c5b87e139a57f56222c52471e1d487bae266ead1294f392f1634  ./scripts/mutation_tests.py
+56233166d24ec9a2080d2dff453b53020c18cddb261617bed38b2f697715de31  ./scripts/run_all.sh
+e9f08d1cac6d522ca24abc738bf95560a0cf97a2b20bcda2dfebbfe065f4241e  ./scripts/verify_digests.sh
+wrote outputs/SHA256SUMS (3 files)
+6d612b091ec4b7b0b0421d5d8de229405d8b732727410d0461492b8b0d54f43b  results.json
+dfd7702de23b24cfda1c9952b7c906e58c1b0d0bb46403be09a54900aaf6c5bd  sizes_table.txt
+00c2f2c03976b416badafdd99efbe78c4e16d8b19dc4dbb6346cee6e89af67bc  kat_selftest.log
+wrote outputs/SNAPSHOT-SHA256SUMS (3 files)
+212508f572c88e5b8994b1c40c58a7aa096899b9fa55e5dbb69a4813ecb55f56  timings.json
+3457e5a4b73ddc9ce303a5f2f8e04d3440f8b3d5bd4f630ab204b2ef570189b3  provenance.json
+535adb77f417c96382c3c3fbac47af0b0179032be926a40b6e128215ab0ff8dd  benchmark.log
+wrote MANIFESTS.md
+
+--- 4. verify digests (root + per-outputs; snapshot skipped mid-run) ---
+--- root manifest ---
+./.github/workflows/reproduce.yml: OK
+./CITATIONS.md: OK
+./LICENSE: OK
+./README.md: OK
+./index.html: OK
+./model/kat_selftest.py: OK
+./model/parameters.py: OK
+./model/run.py: OK
+./model/vendor/falcon/LICENSE: OK
+./model/vendor/falcon/README.md: OK
+./model/vendor/falcon/VENDORING.md: OK
+./model/vendor/falcon/common.py: OK
+./model/vendor/falcon/encoding.py: OK
+./model/vendor/falcon/falcon.py: OK
+./model/vendor/falcon/ffsampling.py: OK
+./model/vendor/falcon/fft.py: OK
+./model/vendor/falcon/fft_constants.py: OK
+./model/vendor/falcon/ntrugen.py: OK
+./model/vendor/falcon/ntt.py: OK
+./model/vendor/falcon/ntt_constants.py: OK
+./model/vendor/falcon/rng.py: OK
+./model/vendor/falcon/samplerz.py: OK
+./model/vendor/falcon/scripts/__init__.py: OK
+./model/vendor/falcon/scripts/samplerz_KAT1024.py: OK
+./model/vendor/falcon/scripts/samplerz_KAT512.py: OK
+./model/vendor/falcon/scripts/sign_KAT.py: OK
+./model/vendor/mldsa/LICENSE: OK
+./model/vendor/mldsa/VENDORING.md: OK
+./model/vendor/mldsa/fips204.py: OK
+./model/vendor/mldsa/kat/ML-DSA-keyGen-FIPS204/expectedResults.json: OK
+./model/vendor/mldsa/kat/ML-DSA-keyGen-FIPS204/internalProjection.json: OK
+./model/vendor/mldsa/kat/ML-DSA-keyGen-FIPS204/prompt.json: OK
+./model/vendor/mldsa/kat/ML-DSA-sigGen-FIPS204/expectedResults.json: OK
+./model/vendor/mldsa/kat/ML-DSA-sigGen-FIPS204/internalProjection.json: OK
+./model/vendor/mldsa/kat/ML-DSA-sigGen-FIPS204/prompt.json: OK
+./model/vendor/mldsa/kat/ML-DSA-sigVer-FIPS204/expectedResults.json: OK
+./model/vendor/mldsa/kat/ML-DSA-sigVer-FIPS204/internalProjection.json: OK
+./model/vendor/mldsa/kat/ML-DSA-sigVer-FIPS204/prompt.json: OK
+./model/vendor/mldsa/test_mldsa.py: OK
+./model/vendor/slhdsa/LICENSE: OK
+./model/vendor/slhdsa/VENDORING.md: OK
+./model/vendor/slhdsa/fips205.py: OK
+./model/vendor/slhdsa/kat/SLH-DSA-keyGen-FIPS205/expectedResults.json: OK
+./model/vendor/slhdsa/kat/SLH-DSA-keyGen-FIPS205/internalProjection.json: OK
+./model/vendor/slhdsa/kat/SLH-DSA-keyGen-FIPS205/prompt.json: OK
+./model/vendor/slhdsa/kat/SLH-DSA-sigGen-FIPS205/expectedResults.json: OK
+./model/vendor/slhdsa/kat/SLH-DSA-sigGen-FIPS205/internalProjection.json: OK
+./model/vendor/slhdsa/kat/SLH-DSA-sigGen-FIPS205/prompt.json: OK
+./model/vendor/slhdsa/kat/SLH-DSA-sigVer-FIPS205/expectedResults.json: OK
+./model/vendor/slhdsa/kat/SLH-DSA-sigVer-FIPS205/internalProjection.json: OK
+./model/vendor/slhdsa/kat/SLH-DSA-sigVer-FIPS205/prompt.json: OK
+./model/vendor/slhdsa/test_slhdsa.py: OK
+./outputs/kat_selftest.log: OK
+./outputs/results.json: OK
+./outputs/sizes_table.txt: OK
+./reports/benchmarks.md: OK
+./reports/claim-index.md: OK
+./reports/failure-modes.md: OK
+./reports/migration-guide.md: OK
+./scripts/check_claims.py: OK
+./scripts/check_narrative.py: OK
+./scripts/clean_reproduce.sh: OK
+./scripts/make_manifests.sh: OK
+./scripts/mutation_tests.py: OK
+./scripts/run_all.sh: OK
+./scripts/verify_digests.sh: OK
+--- per-outputs manifest ---
+results.json: OK
+sizes_table.txt: OK
+kat_selftest.log: OK
+--- snapshot manifest SKIPPED (mid-run; see header) ---
+
+--- 5. mutation tests (broken parameters must FAIL) ---
+=== mutation tests (broken parameters must FAIL) ===
+  DETECTED size_swap (ML-DSA-44/65 pk swapped): failed checks: ['xcheck/mldsa-sizes-ML-DSA-44', 'xcheck/mldsa-sizes-ML-DSA-65'] (expected marker: xcheck/mldsa-sizes-ML-DSA-44)
+  DETECTED slhdsa_size_wrong (128s sig 7856 -> 7855): failed checks: ['xcheck/slhdsa-sizes-SLH-DSA-SHA2-128s'] (expected marker: xcheck/slhdsa-sizes-SLH-DSA-SHA2-128s)
+  DETECTED falcon_pk_wrong (Falcon-512 pk 897 -> 898): failed checks: ['xcheck/falcon-pk-Falcon-512'] (expected marker: xcheck/falcon-pk-Falcon-512)
+  DETECTED errata_wrong (ML-DSA-44 attempts 4.36 -> 9.0): failed checks: ['xcheck/mldsa-attempts-ML-DSA-44-det', 'xcheck/mldsa-attempts-ML-DSA-44-fixed-rnd'] (expected marker: xcheck/mldsa-attempts-ML-DSA-44-det)
+  DETECTED timing_label_source_flipped (METHOD label claims production performance): failed checks: ['xcheck/timing-label-source'] (expected marker: xcheck/timing-label-source)
+  DETECTED falcon_sk_wrong (Falcon-512 sk 1281 -> 1280): failed checks: ['tables/falcon-sk-size-Falcon-512', 'xcheck/falcon-sk-spec-Falcon-512'] (expected marker: tables/falcon-sk-size-Falcon-512)
+Traceback (most recent call last):
+  File "/home/hatch/workspace/goals/postfiat-task-node-connection/hidden_files/task-b6ab961f/pack/scripts/mutation_tests.py", line 259, in <module>
+    raise SystemExit(main())
+                     ^^^^^^
+  File "/home/hatch/workspace/goals/postfiat-task-node-connection/hidden_files/task-b6ab961f/pack/scripts/mutation_tests.py", line 247, in main
+    results.append(_fresh_process_label_test())
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hatch/workspace/goals/postfiat-task-node-connection/hidden_files/task-b6ab961f/pack/scripts/mutation_tests.py", line 175, in _fresh_process_label_test
+    assert label in text, "required label literal not found in copy"
+           ^^^^^^^^^^^^^
+AssertionError: required label literal not found in copy

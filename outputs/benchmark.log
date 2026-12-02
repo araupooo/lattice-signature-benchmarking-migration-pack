@@ -1,0 +1,174 @@
+=== lattice signature benchmarking and migration pack ===
+pack: . (relative path; absolute paths are never printed)
+python: 3.12.3
+platform: Linux-7.0.0-44-generic-x86_64-with-glibc2.39
+machine: x86_64, 4 vCPUs, 7.7 GB RAM (live-collected)
+openssl: OpenSSL 3.0.13 30 Jan 2024
+timing label: pure-Python reference-model timing, NOT production performance
+deterministic seed: lattice-signature-benchmark-v1
+original committed run: AMD EPYC 9D25, 4 vCPUs, ~8 GB RAM (this VM); CPython 3.12.3; OpenSSL 3.0.13 (no post-quantum algorithms; PQ arrived in 3.5)
+
+--- 0. parameter-table checks ---
+  PASS tables/falcon-sk-size-Falcon-1024: spec 3.11.5 computation gives 2305 B, table says 2305 B
+  PASS tables/falcon-sk-size-Falcon-512: spec 3.11.5 computation gives 1281 B, table says 1281 B
+  PASS tables/slhdsa-pk-2n-SLH-DSA-SHA2-128f: pk 32 B == 2n
+  PASS tables/slhdsa-sk-4n-SLH-DSA-SHA2-128f: sk 64 B == 4n
+  PASS tables/slhdsa-pk-2n-SLH-DSA-SHA2-128s: pk 32 B == 2n
+  PASS tables/slhdsa-sk-4n-SLH-DSA-SHA2-128s: sk 64 B == 4n
+  PASS tables/slhdsa-pk-2n-SLH-DSA-SHA2-192f: pk 48 B == 2n
+  PASS tables/slhdsa-sk-4n-SLH-DSA-SHA2-192f: sk 96 B == 4n
+  PASS tables/slhdsa-pk-2n-SLH-DSA-SHA2-192s: pk 48 B == 2n
+  PASS tables/slhdsa-sk-4n-SLH-DSA-SHA2-192s: sk 96 B == 4n
+  PASS tables/slhdsa-pk-2n-SLH-DSA-SHA2-256f: pk 64 B == 2n
+  PASS tables/slhdsa-sk-4n-SLH-DSA-SHA2-256f: sk 128 B == 4n
+  PASS tables/slhdsa-pk-2n-SLH-DSA-SHA2-256s: pk 64 B == 2n
+  PASS tables/slhdsa-sk-4n-SLH-DSA-SHA2-256s: sk 128 B == 4n
+  PASS tables/slhdsa-pk-2n-SLH-DSA-SHAKE-128f: pk 32 B == 2n
+  PASS tables/slhdsa-sk-4n-SLH-DSA-SHAKE-128f: sk 64 B == 4n
+  PASS tables/slhdsa-pk-2n-SLH-DSA-SHAKE-128s: pk 32 B == 2n
+  PASS tables/slhdsa-sk-4n-SLH-DSA-SHAKE-128s: sk 64 B == 4n
+  PASS tables/slhdsa-pk-2n-SLH-DSA-SHAKE-192f: pk 48 B == 2n
+  PASS tables/slhdsa-sk-4n-SLH-DSA-SHAKE-192f: sk 96 B == 4n
+  PASS tables/slhdsa-pk-2n-SLH-DSA-SHAKE-192s: pk 48 B == 2n
+  PASS tables/slhdsa-sk-4n-SLH-DSA-SHAKE-192s: sk 96 B == 4n
+  PASS tables/slhdsa-pk-2n-SLH-DSA-SHAKE-256f: pk 64 B == 2n
+  PASS tables/slhdsa-sk-4n-SLH-DSA-SHAKE-256f: sk 128 B == 4n
+  PASS tables/slhdsa-pk-2n-SLH-DSA-SHAKE-256s: pk 64 B == 2n
+  PASS tables/slhdsa-sk-4n-SLH-DSA-SHAKE-256s: sk 128 B == 4n
+  PASS tables/mldsa-seed-32-ML-DSA-44: seed is 32 bytes (RFC 9964)
+  PASS tables/mldsa-seed-32-ML-DSA-65: seed is 32 bytes (RFC 9964)
+  PASS tables/mldsa-seed-32-ML-DSA-87: seed is 32 bytes (RFC 9964)
+
+--- ML-DSA (FIPS 204) ---
+  ML-DSA-44 keygen: median 14.048 ms (n=100, pure-Python reference-model timing, NOT production performance)
+  ML-DSA-44 sign-det: median 60.701 ms, attempts mean 3.45 (errata 4.36, printed Table 1 4.25, pure-Python reference-model timing, NOT production performance)
+  ML-DSA-44 sign-fixed-rnd: median 80.591 ms, attempts mean 4.15 (errata 4.36, printed Table 1 4.25, pure-Python reference-model timing, NOT production performance)
+  ML-DSA-44 verify: median 16.48 ms (pure-Python reference-model timing, NOT production performance)
+  PASS mldsa/verify-roundtrip-ML-DSA-44: sign then verify accepts
+  ML-DSA-65 keygen: median 22.435 ms (n=100, pure-Python reference-model timing, NOT production performance)
+  ML-DSA-65 sign-det: median 93.82 ms, attempts mean 4.15 (errata 5.14, printed Table 1 5.09, pure-Python reference-model timing, NOT production performance)
+  ML-DSA-65 sign-fixed-rnd: median 102.644 ms, attempts mean 4.7 (errata 5.14, printed Table 1 5.09, pure-Python reference-model timing, NOT production performance)
+  ML-DSA-65 sign-det 1024B message: median 133.488 ms (n=5, attempts per sign [5, 5, 5, 5, 5], pure-Python reference-model timing, NOT production performance)
+  ML-DSA-65 sign-det 16384B message: median 641.21 ms (n=5, attempts per sign [28, 28, 28, 28, 28], pure-Python reference-model timing, NOT production performance)
+  ML-DSA-65 verify: median 24.275 ms (pure-Python reference-model timing, NOT production performance)
+  PASS mldsa/verify-roundtrip-ML-DSA-65: sign then verify accepts
+  ML-DSA-87 keygen: median 32.76 ms (n=100, pure-Python reference-model timing, NOT production performance)
+  ML-DSA-87 sign-det: median 102.546 ms, attempts mean 3.75 (errata 3.91, printed Table 1 3.85, pure-Python reference-model timing, NOT production performance)
+  ML-DSA-87 sign-fixed-rnd: median 134.425 ms, attempts mean 3.15 (errata 3.91, printed Table 1 3.85, pure-Python reference-model timing, NOT production performance)
+  ML-DSA-87 verify: median 37.72 ms (pure-Python reference-model timing, NOT production performance)
+  PASS mldsa/verify-roundtrip-ML-DSA-87: sign then verify accepts
+
+--- SLH-DSA (FIPS 205) ---
+  PASS slhdsa/size-assert-SLH-DSA-SHA2-128f: pk 32 sk 64 sig 17088 (table 32/64/17088), verify True
+  PASS slhdsa/size-assert-SLH-DSA-SHA2-128s: pk 32 sk 64 sig 7856 (table 32/64/7856), verify True
+  PASS slhdsa/size-assert-SLH-DSA-SHA2-192f: pk 48 sk 96 sig 35664 (table 48/96/35664), verify True
+  PASS slhdsa/size-assert-SLH-DSA-SHA2-192s: pk 48 sk 96 sig 16224 (table 48/96/16224), verify True
+  PASS slhdsa/size-assert-SLH-DSA-SHA2-256f: pk 64 sk 128 sig 49856 (table 64/128/49856), verify True
+  PASS slhdsa/size-assert-SLH-DSA-SHA2-256s: pk 64 sk 128 sig 29792 (table 64/128/29792), verify True
+  PASS slhdsa/size-assert-SLH-DSA-SHAKE-128f: pk 32 sk 64 sig 17088 (table 32/64/17088), verify True
+  PASS slhdsa/size-assert-SLH-DSA-SHAKE-128s: pk 32 sk 64 sig 7856 (table 32/64/7856), verify True
+  PASS slhdsa/size-assert-SLH-DSA-SHAKE-192f: pk 48 sk 96 sig 35664 (table 48/96/35664), verify True
+  PASS slhdsa/size-assert-SLH-DSA-SHAKE-192s: pk 48 sk 96 sig 16224 (table 48/96/16224), verify True
+  PASS slhdsa/size-assert-SLH-DSA-SHAKE-256f: pk 64 sk 128 sig 49856 (table 64/128/49856), verify True
+  PASS slhdsa/size-assert-SLH-DSA-SHAKE-256s: pk 64 sk 128 sig 29792 (table 64/128/29792), verify True
+  SLH-DSA-SHA2-128s keygen: median 749.53 ms (n=1, pure-Python reference-model timing, NOT production performance)
+  SLH-DSA-SHA2-128s sign: median 6319.929 ms (n=2, pure-Python reference-model timing, NOT production performance)
+  SLH-DSA-SHA2-128s verify: median 6.069 ms (pure-Python reference-model timing, NOT production performance)
+  SLH-DSA-SHA2-128f keygen: median 11.853 ms (n=3, pure-Python reference-model timing, NOT production performance)
+  SLH-DSA-SHA2-128f sign: median 293.181 ms (n=10, pure-Python reference-model timing, NOT production performance)
+  SLH-DSA-SHA2-128f verify: median 17.597 ms (pure-Python reference-model timing, NOT production performance)
+  SLH-DSA-SHA2-128f sign 1024B message: median 286.276 ms (n=3, pure-Python reference-model timing, NOT production performance)
+  SLH-DSA-SHA2-128f sign 16384B message: median 297.842 ms (n=3, pure-Python reference-model timing, NOT production performance)
+  SLH-DSA-SHA2-192s keygen: median 1134.033 ms (n=1, pure-Python reference-model timing, NOT production performance)
+  SLH-DSA-SHA2-192s sign: median 11526.138 ms (n=1, pure-Python reference-model timing, NOT production performance)
+  SLH-DSA-SHA2-192s verify: median 9.029 ms (pure-Python reference-model timing, NOT production performance)
+  SLH-DSA-SHA2-256s keygen: median 719.027 ms (n=1, pure-Python reference-model timing, NOT production performance)
+  SLH-DSA-SHA2-256s sign: median 10393.843 ms (n=1, pure-Python reference-model timing, NOT production performance)
+  SLH-DSA-SHA2-256s verify: median 12.802 ms (pure-Python reference-model timing, NOT production performance)
+  SLH-DSA-SHA2-256f keygen: median 45.22 ms (n=3, pure-Python reference-model timing, NOT production performance)
+  SLH-DSA-SHA2-256f sign: median 1005.898 ms (n=3, pure-Python reference-model timing, NOT production performance)
+  SLH-DSA-SHA2-256f verify: median 26.321 ms (pure-Python reference-model timing, NOT production performance)
+  SLH-DSA-SHAKE-128s keygen: median 856.368 ms (n=1, pure-Python reference-model timing, NOT production performance)
+  SLH-DSA-SHAKE-128s sign: median 6954.012 ms (n=2, pure-Python reference-model timing, NOT production performance)
+  SLH-DSA-SHAKE-128s verify: median 6.894 ms (pure-Python reference-model timing, NOT production performance)
+
+--- Falcon (spec v1.2, pre-standard) ---
+  Falcon-512 keygen: median 5120.07 ms (2 runs, NTRUGen candidate attempts [28, 8], restarts [27, 7], gen_poly calls [56, 16], pure-Python reference-model timing, NOT production performance)
+  Falcon-512 sign: median 32.505 ms (n=20, sample-preimage calls per sign [1], pure-Python reference-model timing, NOT production performance)
+  Falcon-512 sign 1024B message: median 32.318 ms (n=5, pure-Python reference-model timing, NOT production performance)
+  Falcon-512 sign 16384B message: median 32.507 ms (n=5, pure-Python reference-model timing, NOT production performance)
+  Falcon-512 verify: median 5.004 ms (pure-Python reference-model timing, NOT production performance)
+  PASS falcon/verify-roundtrip-Falcon-512: sign then verify accepts
+  Falcon-1024 keygen: median 12695.498 ms (2 runs, NTRUGen candidate attempts [17, 4], restarts [16, 3], gen_poly calls [34, 8], pure-Python reference-model timing, NOT production performance)
+  Falcon-1024 sign: median 67.031 ms (n=20, sample-preimage calls per sign [1], pure-Python reference-model timing, NOT production performance)
+  Falcon-1024 verify: median 10.872 ms (pure-Python reference-model timing, NOT production performance)
+  PASS falcon/verify-roundtrip-Falcon-1024: sign then verify accepts
+
+--- edge cases ---
+  falcon baseline sign-then-verify: True
+Squared norm of signature is too large: 6389908786
+Squared norm of signature is too large: 6598269868
+Squared norm of signature is too large: 6295978559
+  falcon header-byte tamper verifies: True (verify() never reads signature[0])
+  falcon last-byte (padding) tamper verifies: True (trailing bits are unauthenticated padding)
+  falcon second-last-byte tamper verifies: True
+  falcon third-last-byte tamper verifies: True
+  falcon middle-byte tamper verifies: False
+  falcon salt tamper verifies: False
+  falcon message tamper verifies: False
+  slh-dsa 16-byte seeds for n=32 set: pk 48 B, sk 80 B (spec 64/128), verify False
+  mldsa truncated-signature verifies: raises IndexError
+  mldsa wrong-message verifies: False
+
+--- 4. fail-closed cross-checks (measured vs pinned tables) ---
+  PASS xcheck/mldsa-sizes-ML-DSA-44: measured pk 1312 sk 2560 sig 2420 == FIPS 204 table
+  PASS xcheck/mldsa-sizes-ML-DSA-65: measured pk 1952 sk 4032 sig 3309 == FIPS 204 table
+  PASS xcheck/mldsa-sizes-ML-DSA-87: measured pk 2592 sk 4896 sig 4627 == FIPS 204 table
+  PASS xcheck/slhdsa-sizes-SLH-DSA-SHA2-128f: measured pk 32 sk 64 sig 17088 == FIPS 205 Table 2
+  PASS xcheck/slhdsa-sizes-SLH-DSA-SHA2-128s: measured pk 32 sk 64 sig 7856 == FIPS 205 Table 2
+  PASS xcheck/slhdsa-sizes-SLH-DSA-SHA2-192f: measured pk 48 sk 96 sig 35664 == FIPS 205 Table 2
+  PASS xcheck/slhdsa-sizes-SLH-DSA-SHA2-192s: measured pk 48 sk 96 sig 16224 == FIPS 205 Table 2
+  PASS xcheck/slhdsa-sizes-SLH-DSA-SHA2-256f: measured pk 64 sk 128 sig 49856 == FIPS 205 Table 2
+  PASS xcheck/slhdsa-sizes-SLH-DSA-SHA2-256s: measured pk 64 sk 128 sig 29792 == FIPS 205 Table 2
+  PASS xcheck/slhdsa-sizes-SLH-DSA-SHAKE-128f: measured pk 32 sk 64 sig 17088 == FIPS 205 Table 2
+  PASS xcheck/slhdsa-sizes-SLH-DSA-SHAKE-128s: measured pk 32 sk 64 sig 7856 == FIPS 205 Table 2
+  PASS xcheck/slhdsa-sizes-SLH-DSA-SHAKE-192f: measured pk 48 sk 96 sig 35664 == FIPS 205 Table 2
+  PASS xcheck/slhdsa-sizes-SLH-DSA-SHAKE-192s: measured pk 48 sk 96 sig 16224 == FIPS 205 Table 2
+  PASS xcheck/slhdsa-sizes-SLH-DSA-SHAKE-256f: measured pk 64 sk 128 sig 49856 == FIPS 205 Table 2
+  PASS xcheck/slhdsa-sizes-SLH-DSA-SHAKE-256s: measured pk 64 sk 128 sig 29792 == FIPS 205 Table 2
+  PASS xcheck/falcon-pk-Falcon-1024: measured pk 1792 B == spec 1793 B minus the 1-byte header
+  PASS xcheck/falcon-sig-Falcon-1024: measured sig 1280 B == spec Table 3.3
+  PASS xcheck/falcon-sk-spec-Falcon-1024: spec 3.11.5 computation gives 2305 B
+  PASS xcheck/falcon-pk-Falcon-512: measured pk 896 B == spec 897 B minus the 1-byte header
+  PASS xcheck/falcon-sig-Falcon-512: measured sig 666 B == spec Table 3.3
+  PASS xcheck/falcon-sk-spec-Falcon-512: spec 3.11.5 computation gives 1281 B
+  PASS xcheck/mldsa-attempts-ML-DSA-44-det: measured mean 3.45 vs errata 4.36 (n=20, tolerance 35%)
+  PASS xcheck/mldsa-attempts-ML-DSA-44-fixed-rnd: measured mean 4.15 vs errata 4.36 (n=20, tolerance 35%)
+  PASS xcheck/mldsa-attempts-ML-DSA-65-det: measured mean 4.15 vs errata 5.14 (n=20, tolerance 35%)
+  PASS xcheck/mldsa-attempts-ML-DSA-65-fixed-rnd: measured mean 4.7 vs errata 5.14 (n=20, tolerance 35%)
+  PASS xcheck/mldsa-attempts-ML-DSA-87-det: measured mean 3.75 vs errata 3.91 (n=20, tolerance 35%)
+  PASS xcheck/mldsa-attempts-ML-DSA-87-fixed-rnd: measured mean 3.15 vs errata 3.91 (n=20, tolerance 35%)
+  PASS xcheck/falcon-keygen-attempts-Falcon-1024: NTRUGen candidate attempts per keygen [17, 4] (bound 50)
+  PASS xcheck/falcon-keygen-mapping-Falcon-1024: gen_poly calls [34, 8] == 2 x attempts [17, 4]; restarts [16, 3] == attempts - 1
+  PASS xcheck/falcon-sign-attempts-Falcon-1024: sample-preimage calls per sign [1] (bound 5)
+  PASS xcheck/falcon-keygen-attempts-Falcon-512: NTRUGen candidate attempts per keygen [28, 8] (bound 50)
+  PASS xcheck/falcon-keygen-mapping-Falcon-512: gen_poly calls [56, 16] == 2 x attempts [28, 8]; restarts [27, 7] == attempts - 1
+  PASS xcheck/falcon-sign-attempts-Falcon-512: sample-preimage calls per sign [1] (bound 5)
+  PASS xcheck/edge-falcon-baseline: fresh Falcon sign-then-verify accepts
+  PASS xcheck/timing-label: results carry the exact required label 'pure-Python reference-model timing, NOT production performance'
+  PASS xcheck/timing-label-source: METHOD table carries the exact required label literal
+  PASS xcheck/edge-falcon-header-tamper: verify() ignores the header byte (measured)
+  PASS xcheck/edge-falcon-padding-tamper: trailing padding bits unauthenticated (measured: bit flips in each of the last 3 bytes still verify)
+  PASS xcheck/edge-falcon-middle-tamper: middle-byte tamper rejected
+  PASS xcheck/edge-falcon-salt-tamper: salt tamper rejected
+  PASS xcheck/edge-falcon-message-tamper: message tamper rejected
+  PASS xcheck/edge-slhdsa-short-seed: 16-byte seeds for n=32 give malformed pk 48 B, verify False
+  PASS xcheck/edge-mldsa-truncated-sig: truncated signature raises IndexError in the vendored verifier (recorded as measured, not as False)
+  PASS xcheck/edge-mldsa-wrong-message: wrong message rejected
+
+--- 5. rankings derived from measured medians ---
+  sign: fastest Falcon-512 32.505 ms; slowest SLH-DSA-SHA2-192s 11526.138 ms (pure-Python reference-model timing, NOT production performance)
+  verify: fastest Falcon-512 5.004 ms; slowest ML-DSA-87 37.72 ms (pure-Python reference-model timing, NOT production performance)
+  keygen: fastest SLH-DSA-SHA2-128f 11.853 ms; slowest Falcon-1024 12695.498 ms (pure-Python reference-model timing, NOT production performance)
+
+RESULT: all 90 checks PASSED; 17 parameter sets sized, 3 schemes benchmarked

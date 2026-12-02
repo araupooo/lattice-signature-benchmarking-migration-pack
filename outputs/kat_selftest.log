@@ -1,0 +1,60 @@
+=== KAT self-tests (vendored reference implementations) ===
+ML-DSA KAT set: reduced, 6 keygen / 12 siggen / 6 sigver vectors (first 2 tests per testGroup)
+SLH-DSA KAT set: reduced, 8 keygen / 20 siggen / 10 sigver vectors (first 2 tests per testGroup)
+Falcon KAT set: upstream sign_KAT + samplerz KATs, full
+
+--- ML-DSA (fips204.py) ---
+ML-DSA KeyGen (fips204.py): PASS= 6  FAIL= 0
+ML-DSA SigGen (fips204.py): PASS= 6  FAIL= 0  SKIP= 6
+ML-DSA SigVer (fips204.py): PASS= 6  FAIL= 0
+ML-DSA (fips204.py) -- Total FAIL= 0
+
+--- SLH-DSA (fips205.py) ---
+SLH-DSA-SHA2-128s KeyGen/1 pass
+SLH-DSA-SHA2-128s KeyGen/2 pass
+SLH-DSA-SHA2-192f KeyGen/11 pass
+SLH-DSA-SHA2-192f KeyGen/12 pass
+SLH-DSA-SHAKE-192s KeyGen/21 pass
+SLH-DSA-SHAKE-192s KeyGen/22 pass
+SLH-DSA-SHAKE-256f KeyGen/31 pass
+SLH-DSA-SHAKE-256f KeyGen/32 pass
+SLH-DSA KeyGen (fips205.py): PASS= 8  FAIL= 0
+SLH-DSA-SHA2-192s SigGen/1 pass
+SLH-DSA-SHA2-192s SigGen/2 pass
+SLH-DSA-SHA2-256f SigGen/8 pass
+SLH-DSA-SHA2-256f SigGen/9 pass
+SLH-DSA-SHAKE-192s SigGen/18 pass
+SLH-DSA-SHAKE-192s SigGen/19 pass
+SLH-DSA-SHAKE-256f SigGen/25 pass
+SLH-DSA-SHAKE-256f SigGen/26 pass
+SLH-DSA-SHAKE-128f SigGen/35 pass
+SLH-DSA-SHAKE-128f SigGen/36 pass
+SLH-DSA-SHA2-192s SigGen/45 pass
+SLH-DSA-SHA2-192s SigGen/46 pass
+SLH-DSA-SHA2-256f SigGen/52 pass
+SLH-DSA-SHA2-256f SigGen/53 pass
+SLH-DSA-SHAKE-192s SigGen/62 pass
+SLH-DSA-SHAKE-192s SigGen/63 pass
+SLH-DSA-SHAKE-256f SigGen/69 pass
+SLH-DSA-SHAKE-256f SigGen/70 pass
+SLH-DSA-SHAKE-128f SigGen/79 pass
+SLH-DSA-SHAKE-128f SigGen/80 pass
+SLH-DSA SigGen (fips205.py): PASS= 20  FAIL= 0  SKIP= 0
+SLH-DSA-SHA2-192s SigVer/1 pass
+SLH-DSA-SHA2-192s SigVer/2 pass
+SLH-DSA-SHA2-256f SigVer/10 pass
+SLH-DSA-SHA2-256f SigVer/11 pass
+SLH-DSA-SHAKE-192s SigVer/19 pass
+SLH-DSA-SHAKE-192s SigVer/20 pass
+SLH-DSA-SHAKE-256f SigVer/28 pass
+SLH-DSA-SHAKE-256f SigVer/29 pass
+SLH-DSA-SHAKE-128f SigVer/37 pass
+SLH-DSA-SHAKE-128f SigVer/38 pass
+SLH-DSA SigVer (fips205.py): PASS= 10  FAIL= 0
+SLH-DSA (fips205.py) -- Total FAIL= 0
+
+--- Falcon (falcon.py) ---
+Test Sig KATs: OK
+Test SamplerZ KATs: OK
+
+RESULT: all KAT self-tests PASSED (total FAIL= 0)

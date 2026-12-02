@@ -1,0 +1,15 @@
+{
+  "cpu_count": 4,
+  "machine_arch": "x86_64",
+  "memory_gb": 7.7,
+  "note": "Live values describe the run that produced this provenance file. 'original_run' records the machine that produced the committed 2 Dec 2026 snapshot, for the record only.",
+  "openssl": "OpenSSL 3.0.13 30 Jan 2024",
+  "original_run": {
+    "machine": "AMD EPYC 9D25, 4 vCPUs, ~8 GB RAM (this VM)",
+    "openssl": "3.0.13 (no post-quantum algorithms; PQ arrived in 3.5)",
+    "python": "CPython 3.12.3"
+  },
+  "platform": "Linux-7.0.0-44-generic-x86_64-with-glibc2.39",
+  "python": "3.12.3",
+  "python_full": "3.12.3 (main, Aug 31 2026, 10:18:26) [GCC 13.3.0]"
+}
