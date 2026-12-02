@@ -2,8 +2,13 @@
 pack: . (relative path; absolute paths are never printed)
 temp copy: <mktemp dir>/pack
 
---- 1. copy pack to temp dir ---
-copied
+--- 1. copy pack to temp dir (COMMITTED snapshot) ---
+With a .git present the copy comes from git archive HEAD,
+never from the working tree (see the header note): the
+workflow runs the pipeline in place first, so the working
+tree may already hold fresh timings. Without .git the
+working tree IS the snapshot, so cp -r is correct.
+copied (no .git; working tree is the snapshot)
 
 --- 1b. verify the COMMITTED manifests before any regeneration ---
 The copied manifests must match the copied files as committed;
